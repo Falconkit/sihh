@@ -1,0 +1,2947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicConnect - Report Issues</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- LeafletJS for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Page System */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 0;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .app-logo {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .app-logo i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: block;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .app-logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .login-content {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-text h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .welcome-text p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+            color: #333;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline-danger {
+            background: transparent;
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .login-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .login-buttons .btn {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.1rem;
+        }
+
+        .features-preview {
+            display: flex;
+            justify-content: space-around;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #666;
+            text-align: center;
+        }
+
+        .feature i {
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+
+        /* Form Styles */
+        .form-container {
+            min-height: 100vh;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .form-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .login-form, .complaint-form, .profile-form {
+            flex: 1;
+            padding: 2rem 1.5rem;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            margin-top: 12px;
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .form-footer p {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .form-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            min-height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar i {
+            font-size: 3rem;
+            opacity: 0.9;
+        }
+
+        .user-details h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .user-details p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .dashboard-menu {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .menu-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .menu-content {
+            flex: 1;
+        }
+
+        .menu-content h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+            color: #333;
+        }
+
+        .menu-content p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .menu-arrow {
+            color: #ccc;
+            font-size: 1rem;
+        }
+
+        /* Admin Dashboard Styles */
+        .admin-dashboard-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #e9ecef;
+        }
+        .admin-header {
+            background: #343a40;
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .admin-header-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+        .admin-tabs {
+            display: flex;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+        .admin-tab-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .admin-tab-btn.active, .admin-tab-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .admin-view {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+        }
+        .admin-view.active {
+            display: flex;
+        }
+
+        .admin-content-grid {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+        .admin-map-view {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+        .admin-map-view h4, .admin-complaint-list h4, .analytics-grid h4, .charts-grid h4 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .admin-complaint-list {
+            flex: 2;
+            background: #f8f9fa;
+            border-left: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+        .map-container {
+            flex: 1;
+            background: #dee2e6;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            z-index: 0; /* Ensure map tiles are visible */
+        }
+        
+        /* Styles for Leaflet Marker Icons */
+        .complaint-marker-icon {
+            color: white;
+            background-color: #e74c3c; /* Default to high urgency */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        .complaint-marker-icon.urgency-high { background-color: #e74c3c; }
+        .complaint-marker-icon.urgency-medium { background-color: #f39c12; }
+        .complaint-marker-icon.urgency-low { background-color: #2ecc71; }
+
+
+        .filter-section {
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .complaint-feed {
+            flex: 1;
+            overflow-y: auto;
+            padding-top: 1rem;
+        }
+
+        .admin-complaint-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-left: 5px solid;
+        }
+        .admin-complaint-card.urgency-high { border-color: #e74c3c; }
+        .admin-complaint-card.urgency-medium { border-color: #f39c12; }
+        .admin-complaint-card.urgency-low { border-color: #2ecc71; }
+        .admin-complaint-card h5 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .admin-complaint-card p {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Admin Analytics View */
+        #adminAnalyticsView {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex-direction: column;
+        }
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .stat-card i {
+            font-size: 2rem;
+            color: #667eea;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        /* Map Detail Panel */
+        .map-detail-panel {
+            position: fixed;
+            right: -450px; /* Initially hidden */
+            top: 0;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+            z-index: 1100; /* Ensure panel is above map */
+            transition: right 0.4s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+        .map-detail-panel.visible {
+            right: 0;
+        }
+        .panel-header {
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+        .panel-header h4 { margin-bottom: 0; }
+        .close-panel-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+        .panel-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .panel-content h5 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .panel-detail-item {
+            margin-bottom: 1rem;
+        }
+        .panel-detail-item label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        .panel-detail-item p {
+            font-size: 1rem;
+        }
+        .panel-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+
+        /* Register Complaint Styles */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #999;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .step.completed {
+            background: #28a745;
+            color: white;
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-item {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .category-item:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .category-item.selected {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .category-item i {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .category-item span {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .photo-upload-section {
+            margin-bottom: 2rem;
+        }
+
+        .photo-upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            padding: 3rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .photo-upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-placeholder i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .upload-placeholder p {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .upload-placeholder small {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .location-section {
+            margin-bottom: 2rem;
+        }
+
+        .location-input {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .location-input input {
+            flex: 1;
+        }
+
+        .location-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 50px;
+        }
+
+        .location-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .step-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .step-buttons .btn {
+            flex: 1;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            display: none;
+        }
+
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-label input[type="checkbox"]:checked + .checkmark {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        .checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+        }
+
+        /* Track Complaint Styles */
+        .track-content {
+            padding: 1.5rem;
+        }
+
+        .search-section {
+            margin-bottom: 2rem;
+        }
+
+        .search-section .input-group {
+            position: relative;
+        }
+
+        .search-section input {
+            padding-right: 60px;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .complaints-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .complaint-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .complaint-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .complaint-info h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .complaint-id, .complaint-date {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.2rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Community Updates Page */
+        .updates-content {
+            padding: 1.5rem;
+        }
+
+        .update-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .update-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .update-card-header i {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+        .update-card-header h4 {
+            margin-bottom: 0;
+            font-size: 1.2rem;
+        }
+        .update-card-body p {
+            color: #333;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+        .update-card-footer {
+            font-size: 0.85rem;
+            color: #666;
+            text-align: right;
+        }
+
+        /* Additional Pages Styles */
+        .reminder-content, .feedback-content, .about-content, .profile-content {
+            padding: 1.5rem;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .info-box i {
+            color: #2196f3;
+            font-size: 1.2rem;
+        }
+
+        .recent-reminders {
+            margin-top: 2rem;
+        }
+
+        .recent-reminders h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .reminder-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .reminder-date {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .reminder-status {
+            background: #d4edda;
+            color: #155724;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        /* Feedback Styles */
+        .feedback-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: white;
+            border-radius: 10px;
+            padding: 0.3rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .feedback-tab {
+            display: none;
+        }
+
+        .feedback-tab.active {
+            display: block;
+        }
+
+        .rating-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .star-rating i {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .star-rating i:hover,
+        .star-rating i.filled {
+            color: #ffc107;
+        }
+
+        .feedback-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .rating-display {
+            display: flex;
+            gap: 0.2rem;
+        }
+
+        .rating-display i.filled {
+            color: #ffc107;
+        }
+
+        .feedback-date {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .feedback-text {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .feedback-complaint {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* About Us Styles */
+        .app-logo-large {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .app-logo-large i {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .app-logo-large h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .version {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .mission-section, .features-section, .contact-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .mission-section h4, .features-section h4, .contact-section h4 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .features-list {
+            list-style: none;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            color: #555;
+        }
+
+        .features-list i {
+            color: #667eea;
+            width: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            color: #555;
+        }
+
+        .contact-item i {
+            color: #667eea;
+            width: 20px;
+        }
+
+        .legal-section {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .legal-links {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .legal-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        /* Profile Styles */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .profile-avatar {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .profile-avatar i {
+            font-size: 4rem;
+            color: #667eea;
+        }
+
+        .change-photo-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .member-since {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .notification-preferences {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .notification-preferences h4 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .profile-stats {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .profile-stats h4 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .civic-score-container {
+            background: linear-gradient(135deg, #f0f2ff, #e6e9ff);
+            text-align: center;
+            padding: 2rem;
+            border-radius: 10px;
+        }
+        .civic-score-container i {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        .civic-score-container p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+
+        .danger-zone {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .danger-zone h4 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .danger-zone .btn {
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        /* Complaint Details Page Styles */
+        .details-content {
+            padding: 1.5rem;
+        }
+
+        .details-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .details-header h3 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .details-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .details-image {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .detail-item label {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-item p {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* Timeline Styles */
+        .timeline {
+            position: relative;
+            margin-top: 2rem;
+        }
+
+        .timeline h4 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #e9ecef;
+        }
+
+        .timeline-item {
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #f8f9fa;
+        }
+
+        .timeline-content {
+            padding-top: 5px;
+        }
+
+        .timeline-content h5 {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .timeline-content p {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .login-container { padding: 1rem; }
+            .app-logo h1 { font-size: 2rem; }
+            .category-grid { grid-template-columns: 1fr; }
+            .step-buttons { flex-direction: column; }
+            .legal-links { flex-direction: column; align-items: center; }
+            .admin-content-grid { flex-direction: column; }
+            .admin-complaint-list { border-left: none; border-top: 1px solid #dee2e6; }
+            .map-detail-panel { max-width: 90%; right: -100%; }
+        }
+
+        @media (max-width: 480px) {
+            .form-header { padding: 1rem; }
+            .login-form, .complaint-form, .profile-form { padding: 1rem; }
+            .dashboard-header { padding: 1.5rem 1rem; }
+            .menu-item { padding: 1rem; }
+            .menu-icon { width: 40px; height: 40px; font-size: 1rem; }
+            .analytics-grid, .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success/Error Messages */
+        .message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #cce7ff;
+            color: #004085;
+            border: 1px solid #b6d4fe;
+        }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="app-logo">
+                <i class="fas fa-city"></i>
+                <h1>CivicConnect</h1>
+                <p class="tagline">Connecting Citizens with Local Government</p>
+            </div>
+            
+            <div class="login-content">
+                <div class="welcome-text">
+                    <h2>Welcome!</h2>
+                    <p>Report civic issues and help make your community better</p>
+                </div>
+                
+                <div class="login-buttons">
+                    <button class="btn btn-primary" onclick="showUserLogin()">
+                        <i class="fas fa-user"></i>
+                        <span>Citizen Login</span>
+                    </button>
+                    
+                    <button class="btn btn-secondary" onclick="showAdminLogin()">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin Login</span>
+                    </button>
+                </div>
+                
+                <div class="features-preview">
+                    <div class="feature">
+                        <i class="fas fa-camera"></i>
+                        <span>Photo Reports</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Location Tracking</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Live Analytics</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="userLoginForm" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showLoginPage()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Citizen Login</h2>
+            </div>
+            
+            <form class="login-form" onsubmit="handleUserLogin(event)">
+                <div class="input-group">
+                    <label for="userPhone">Mobile Number</label>
+                    <input type="tel" id="userPhone" placeholder="Enter your mobile number" required>
+                    <i class="fas fa-phone input-icon"></i>
+                </div>
+                
+                <div class="input-group">
+                    <label for="userPassword">Password</label>
+                    <input type="password" id="userPassword" placeholder="Enter your password" required>
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </button>
+                
+                <div class="form-footer">
+                    <p>New user? <a href="#" onclick="showUserRegistration()">Register here</a></p>
+                    <p><a href="#" onclick="showForgotPassword()">Forgot Password?</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="adminLoginForm" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showLoginPage()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Admin Login</h2>
+            </div>
+            
+            <form class="login-form" onsubmit="handleAdminLogin(event)">
+                <div class="input-group">
+                    <label for="adminId">Admin ID</label>
+                    <input type="text" id="adminId" placeholder="Enter admin ID" required>
+                    <i class="fas fa-id-badge input-icon"></i>
+                </div>
+                
+                <div class="input-group">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+                
+                <button type="submit" class="btn btn-secondary btn-full">
+                    <i class="fas fa-shield-alt"></i>
+                    Admin Login
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="adminDashboardPage" class="page">
+        <div class="admin-dashboard-container">
+            <div class="admin-header">
+                <div class="admin-header-title">
+                    <i class="fas fa-user-shield"></i>
+                    <h3>Admin Dashboard</h3>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" onclick="showAdminTab('feed')"><i class="fas fa-map-marked-alt"></i> Live Feed</button>
+                <button class="admin-tab-btn" onclick="showAdminTab('analytics')"><i class="fas fa-chart-pie"></i> Analytics</button>
+            </div>
+
+            <div id="adminFeedView" class="admin-view active">
+                <div class="admin-content-grid">
+                    <div class="admin-map-view">
+                        <h4>Live Complaint Map</h4>
+                        <div class="map-container" id="mapContainer"></div>
+                    </div>
+                    <div class="admin-complaint-list">
+                        <div class="filter-section">
+                            <h4>Complaints Feed</h4>
+                            <div class="filter-buttons">
+                                <button class="filter-btn active" onclick="filterAdminComplaints('all')">All</button>
+                                <button class="filter-btn" onclick="filterAdminComplaints('high')">High</button>
+                                <button class="filter-btn" onclick="filterAdminComplaints('medium')">Medium</button>
+                                <button class="filter-btn" onclick="filterAdminComplaints('low')">Low</button>
+                            </div>
+                        </div>
+                        <div class="complaint-feed" id="adminComplaintFeed"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminAnalyticsView" class="admin-view">
+                <div class="analytics-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-list-check"></i>
+                        <div class="stat-info">
+                            <span id="totalComplaintsStat" class="stat-number">0</span>
+                            <span class="stat-label">Total Complaints</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="stat-info">
+                            <span id="resolvedComplaintsStat" class="stat-number">0</span>
+                            <span class="stat-label">Resolved</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-spinner"></i>
+                        <div class="stat-info">
+                            <span id="pendingComplaintsStat" class="stat-number">0</span>
+                            <span class="stat-label">Pending/In-Progress</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-clock"></i>
+                        <div class="stat-info">
+                            <span id="avgResolutionTimeStat" class="stat-number">N/A</span>
+                            <span class="stat-label">Avg. Resolution Time</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h4>Complaints by Status</h4>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Complaints by Category</h4>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mapComplaintDetailPanel" class="map-detail-panel">
+                </div>
+        </div>
+    </div>
+
+
+    <div id="userDashboard" class="page">
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="user-details">
+                        <h3 id="userName">Welcome, Citizen!</h3>
+                        <p id="userLocation">Pimpri-Chinchwad, Maharashtra</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+            
+            <div class="dashboard-menu">
+                <div class="menu-item" onclick="showRegisterComplaint()">
+                    <div class="menu-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="menu-content">
+                        <h4>Register Complaint</h4>
+                        <p>Report a new civic issue</p>
+                    </div>
+                    <i class="fas fa-chevron-right menu-arrow"></i>
+                </div>
+                
+                <div class="menu-item" onclick="showTrackComplaint()">
+                    <div class="menu-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="menu-content">
+                        <h4>Track Complaint</h4>
+                        <p>Check status of your reports</p>
+                    </div>
+                    <i class="fas fa-chevron-right menu-arrow"></i>
+                </div>
+                
+                 <div class="menu-item" onclick="showCommunityUpdates()">
+                    <div class="menu-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <div class="menu-content">
+                        <h4>Community Updates</h4>
+                        <p>View official announcements</p>
+                    </div>
+                    <i class="fas fa-chevron-right menu-arrow"></i>
+                </div>
+
+                <div class="menu-item" onclick="showSendReminder()">
+                    <div class="menu-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="menu-content">
+                        <h4>Send Reminder</h4>
+                        <p>Follow up on pending issues</p>
+                    </div>
+                    <i class="fas fa-chevron-right menu-arrow"></i>
+                </div>
+                
+                <div class="menu-item" onclick="showFeedback()">
+                    <div class="menu-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="menu-content">
+                        <h4>Feedback</h4>
+                        <p>Rate and review services</p>
+                    </div>
+                    <i class="fas fa-chevron-right menu-arrow"></i>
+                </div>
+                
+                <div class="menu-item" onclick="showAboutUs()">
+                    <div class="menu-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="menu-content">
+                        <h4>About Us</h4>
+                        <p>Learn more about CivicConnect</p>
+                    </div>
+                    <i class="fas fa-chevron-right menu-arrow"></i>
+                </div>
+                
+                <div class="menu-item" onclick="showUserDetails()">
+                    <div class="menu-icon">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    <div class="menu-content">
+                        <h4>User Details</h4>
+                        <p>Manage your profile</p>
+                    </div>
+                    <i class="fas fa-chevron-right menu-arrow"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="registerComplaintPage" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showUserDashboard()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Register Complaint</h2>
+            </div>
+            
+            <form class="complaint-form" onsubmit="handleComplaintSubmission(event)">
+                <div class="step-indicator">
+                    <div class="step active" id="step1">1</div>
+                    <div class="step" id="step2">2</div>
+                    <div class="step" id="step3">3</div>
+                </div>
+                
+                <div class="form-step active" id="formStep1">
+                    <h3>Select Issue Category</h3>
+                    <div class="category-grid">
+                        <div class="category-item" onclick="selectCategory('pothole')">
+                            <i class="fas fa-road"></i>
+                            <span>Potholes</span>
+                        </div>
+                        <div class="category-item" onclick="selectCategory('streetlight')">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Street Lights</span>
+                        </div>
+                        <div class="category-item" onclick="selectCategory('garbage')">
+                            <i class="fas fa-trash"></i>
+                            <span>Garbage</span>
+                        </div>
+                        <div class="category-item" onclick="selectCategory('water')">
+                            <i class="fas fa-tint"></i>
+                            <span>Water Supply</span>
+                        </div>
+                        <div class="category-item" onclick="selectCategory('drainage')">
+                            <i class="fas fa-water"></i>
+                            <span>Drainage</span>
+                        </div>
+                        <div class="category-item" onclick="selectCategory('other')">
+                            <i class="fas fa-ellipsis-h"></i>
+                            <span>Other</span>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary btn-full" onclick="nextStep()" id="step1Next" disabled>
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                
+                <div class="form-step" id="formStep2">
+                    <h3>Add Photo & Location</h3>
+                    
+                    <div class="photo-upload-section">
+                        <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+                            <div class="upload-placeholder" id="uploadPlaceholder">
+                                <i class="fas fa-camera"></i>
+                                <p>Tap to add photo</p>
+                                <small>Clear photo helps faster resolution</small>
+                            </div>
+                            <img id="previewImage" class="preview-image" style="display: none;">
+                        </div>
+                        <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)" style="display: none;">
+                    </div>
+                    
+                    <div class="location-section">
+                        <div class="input-group">
+                            <label>
+                                <i class="fas fa-map-marker-alt"></i>
+                                Location
+                            </label>
+                            <div class="location-input">
+                                <input type="text" id="locationInput" placeholder="Detecting location..." readonly>
+                                <button type="button" class="location-btn" onclick="getCurrentLocation()">
+                                    <i class="fas fa-crosshairs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-buttons">
+                        <button type="button" class="btn btn-outline" onclick="prevStep()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep()" id="step2Next">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-step" id="formStep3">
+                    <h3>Complaint Details</h3>
+                    
+                    <div class="input-group">
+                        <label for="complaintTitle">Issue Title *</label>
+                        <input type="text" id="complaintTitle" placeholder="Brief description of the issue" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="complaintDescription">Detailed Description</label>
+                        <textarea id="complaintDescription" placeholder="Provide more details about the issue..." rows="4"></textarea>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="urgencyLevel">Urgency Level</label>
+                        <select id="urgencyLevel">
+                            <option value="low">Low - Can wait</option>
+                            <option value="medium" selected>Medium - Should be addressed soon</option>
+                            <option value="high">High - Needs immediate attention</option>
+                        </select>
+                    </div>
+                    
+                    <div class="contact-preference">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="allowContact" checked>
+                            <span class="checkmark"></span>
+                            Allow officials to contact me for clarification
+                        </label>
+                    </div>
+                    
+                    <div class="step-buttons">
+                        <button type="button" class="btn btn-outline" onclick="prevStep()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit Complaint
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="trackComplaintPage" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showUserDashboard()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Track Complaint</h2>
+            </div>
+            
+            <div class="track-content">
+                <div class="search-section">
+                    <div class="input-group">
+                        <input type="text" id="complaintSearch" placeholder="Enter complaint ID or search keywords">
+                        <button class="search-btn" onclick="searchComplaints()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="complaints-list" id="complaintsList">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="complaintDetailsPage" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showTrackComplaint()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Complaint Details</h2>
+            </div>
+            
+            <div class="details-content" id="complaintDetailsContent">
+                </div>
+        </div>
+    </div>
+
+    <div id="communityUpdatesPage" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showUserDashboard()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Community Updates</h2>
+            </div>
+            <div class="updates-content" id="communityUpdatesFeed">
+                </div>
+        </div>
+    </div>
+
+    <div id="sendReminderPage" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showUserDashboard()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Send Reminder</h2>
+            </div>
+            
+            <div class="reminder-content">
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Send reminders for complaints that haven't been addressed within the expected timeframe.</p>
+                </div>
+                
+                <div class="input-group">
+                    <label for="reminderComplaintId">Complaint ID</label>
+                    <input type="text" id="reminderComplaintId" placeholder="Enter complaint ID (e.g., CC2025001)">
+                </div>
+                
+                <div class="input-group">
+                    <label for="reminderMessage">Additional Message (Optional)</label>
+                    <textarea id="reminderMessage" placeholder="Add any additional information..." rows="3"></textarea>
+                </div>
+                
+                <button class="btn btn-primary btn-full" onclick="sendReminder()">
+                    <i class="fas fa-bell"></i>
+                    Send Reminder
+                </button>
+                
+                <div class="recent-reminders">
+                    <h3>Recent Reminders</h3>
+                    <div class="reminder-item">
+                        <div class="reminder-info">
+                            <p><strong>CC2025001</strong> - Pothole on Main Street</p>
+                            <p class="reminder-date">Reminder sent: Sep 18, 2025</p>
+                        </div>
+                        <span class="reminder-status">Sent</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="feedbackPage" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showUserDashboard()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>Feedback</h2>
+            </div>
+            
+            <div class="feedback-content">
+                <div class="feedback-tabs">
+                    <button class="tab-btn active" onclick="showFeedbackTab('give')">Give Feedback</button>
+                    <button class="tab-btn" onclick="showFeedbackTab('history')">Feedback History</button>
+                </div>
+                
+                <div class="feedback-tab active" id="giveFeedbackTab">
+                    <form onsubmit="submitFeedback(event)">
+                        <div class="input-group">
+                            <label for="feedbackComplaintId">Complaint ID (Optional)</label>
+                            <input type="text" id="feedbackComplaintId" placeholder="Enter complaint ID for specific feedback">
+                        </div>
+                        
+                        <div class="rating-section">
+                            <label>Overall Experience</label>
+                            <div class="star-rating">
+                                <i class="fas fa-star" onclick="setRating(1)"></i>
+                                <i class="fas fa-star" onclick="setRating(2)"></i>
+                                <i class="fas fa-star" onclick="setRating(3)"></i>
+                                <i class="fas fa-star" onclick="setRating(4)"></i>
+                                <i class="fas fa-star" onclick="setRating(5)"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="feedbackCategory">Feedback Category</label>
+                            <select id="feedbackCategory">
+                                <option value="service">Service Quality</option>
+                                <option value="response">Response Time</option>
+                                <option value="resolution">Issue Resolution</option>
+                                <option value="app">App Experience</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="feedbackText">Your Feedback</label>
+                            <textarea id="feedbackText" placeholder="Share your experience and suggestions..." rows="4" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <i class="fas fa-paper-plane"></i>
+                            Submit Feedback
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="feedback-tab" id="feedbackHistoryTab">
+                    <div class="feedback-item">
+                        <div class="feedback-header">
+                            <div class="rating-display">
+                                <i class="fas fa-star filled"></i>
+                                <i class="fas fa-star filled"></i>
+                                <i class="fas fa-star filled"></i>
+                                <i class="fas fa-star filled"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="feedback-date">Sep 18, 2025</span>
+                        </div>
+                        <p class="feedback-text">Great response time for pothole repair. The issue was resolved within 3 days of reporting.</p>
+                        <p class="feedback-complaint">Complaint: CC2025002</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="aboutUsPage" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showUserDashboard()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>About Us</h2>
+            </div>
+            
+            <div class="about-content">
+                <div class="app-info">
+                    <div class="app-logo-large">
+                        <i class="fas fa-city"></i>
+                        <h3>CivicConnect</h3>
+                        <p class="version">Version 1.1</p>
+                    </div>
+                    
+                    <div class="mission-section">
+                        <h4><i class="fas fa-bullseye"></i> Our Mission</h4>
+                        <p>To bridge the gap between citizens and local government by providing an easy-to-use platform for reporting and tracking civic issues in real-time.</p>
+                    </div>
+                    
+                    <div class="features-section">
+                        <h4><i class="fas fa-list-check"></i> Key Features</h4>
+                        <ul class="features-list">
+                            <li><i class="fas fa-camera"></i> Photo-based issue reporting</li>
+                            <li><i class="fas fa-map-marker-alt"></i> Automatic location detection</li>
+                            <li><i class="fas fa-chart-line"></i> Real-time analytics for admins</li>
+                            <li><i class="fas fa-bell"></i> Reminder notifications</li>
+                            <li><i class="fas fa-star"></i> Feedback and rating system</li>
+                            <li><i class="fas fa-mobile-alt"></i> Mobile-first responsive design</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="contact-section">
+                        <h4><i class="fas fa-phone"></i> Contact Information</h4>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>support@civicconnect.gov</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>1800-CIVIC-HELP</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-globe"></i>
+                            <span>www.civicconnect.gov</span>
+                        </div>
+                    </div>
+                    
+                    <div class="legal-section">
+                        <div class="legal-links">
+                            <a href="#" onclick="showPrivacyPolicy()">Privacy Policy</a>
+                            <a href="#" onclick="showTermsOfService()">Terms of Service</a>
+                            <a href="#" onclick="showHelp()">Help & FAQ</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="userDetailsPage" class="page">
+        <div class="form-container">
+            <div class="form-header">
+                <button class="back-btn" onclick="showUserDashboard()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>User Profile</h2>
+            </div>
+            
+            <div class="profile-content">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle"></i>
+                        <button class="change-photo-btn">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                    </div>
+                    <h3 id="profileUserName">Devankit Yadav</h3>
+                    <p class="member-since">Member since Sep 2025</p>
+                </div>
+                
+                <div class="profile-stats">
+                    <h4>Your Civic Score</h4>
+                    <div class="civic-score-container">
+                         <i class="fas fa-shield-alt"></i>
+                         <span id="civicScore" class="stat-number">0</span>
+                         <p>Points earned from resolved complaints</p>
+                    </div>
+                </div>
+
+                <form class="profile-form" onsubmit="updateProfile(event)">
+                    <div class="input-group">
+                        <label for="profileFullName">Full Name</label>
+                        <input type="text" id="profileFullName" value="Devankit Yadav">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="profileEmail">Email Address</label>
+                        <input type="email" id="profileEmail" value="devankit@email.com">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="profilePhone">Mobile Number</label>
+                        <input type="tel" id="profilePhone" value="+91 9876543210">
+                    </div>
+                    
+                    <div class="notification-preferences">
+                        <h4>Notification Preferences</h4>
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked>
+                            <span class="checkmark"></span>
+                            SMS notifications for complaint updates
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked>
+                            <span class="checkmark"></span>
+                            Email notifications for important updates
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-save"></i>
+                        Save Changes
+                    </button>
+                </form>
+                
+                <div class="danger-zone">
+                    <h4>Account Actions</h4>
+                    <button class="btn btn-outline-danger" onclick="changePassword()">
+                        <i class="fas fa-key"></i>
+                        Change Password
+                    </button>
+                    <button class="btn btn-danger" onclick="deactivateAccount()">
+                        <i class="fas fa-user-times"></i>
+                        Deactivate Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global State Management
+        let currentUser = null;
+        let currentComplaint = {
+            category: '', photo: null, location: '',
+            title: '', description: '', urgency: 'medium', allowContact: true
+        };
+        let currentStep = 1;
+        let statusChart = null;
+        let categoryChart = null;
+        let adminMap = null; // Variable for the admin map instance
+        let markerLayer = L.layerGroup(); // Layer group for markers
+
+        let complaints = [
+            {
+                id: 'CC2025001', userId: 'user1', title: 'Pothole near PCMC building', category: 'pothole', status: 'progress',
+                date: '2025-09-15', resolvedDate: null, location: 'Pimpri-Chinchwad Municipal Corporation', urgency: 'high',
+                lat: 18.62, lng: 73.80, updates: [{ date: '2025-09-16', text: 'Work assigned to the local ward office.' }]
+            },
+            {
+                id: 'CC2025002', userId: 'user1', title: 'Broken Street Light at Thergaon', category: 'streetlight', status: 'resolved',
+                date: '2025-09-12', resolvedDate: '2025-09-14', location: 'Dange Chowk, Thergaon', urgency: 'medium',
+                lat: 18.61, lng: 73.76, updates: [{ date: '2025-09-13', text: 'Technician dispatched.' }, { date: '2025-09-14', text: 'Issue resolved.' }]
+            },
+            {
+                id: 'CC2025003', userId: 'user1', title: 'Garbage overflow at Wakad', category: 'garbage', status: 'pending',
+                date: '2025-09-17', resolvedDate: null, location: 'Near Bhumkar Chowk, Wakad', urgency: 'high',
+                lat: 18.59, lng: 73.77, updates: []
+            },
+            {
+                id: 'CC2025004', userId: 'user1', title: 'Low water pressure at Nigdi', category: 'water', status: 'progress',
+                date: '2025-09-16', resolvedDate: null, location: 'Sector 25, Nigdi', urgency: 'medium',
+                lat: 18.65, lng: 73.78, updates: [{ date: '2025-09-17', text: 'Investigation team is checking the pipeline.' }]
+            },
+            {
+                id: 'CC2025005', userId: 'user1', title: 'Minor pipeline leak Akurdi', category: 'drainage', status: 'resolved',
+                date: '2025-09-10', resolvedDate: '2025-09-11', location: 'Akurdi Railway Station Road', urgency: 'low',
+                lat: 18.64, lng: 73.79, updates: [{ date: '2025-09-11', text: 'Leak has been fixed.' }]
+            }
+        ];
+        let announcements = [
+            { 
+                id: 1, title: "Road Closure for Repair Work", 
+                content: "Please be advised that the main road near Dange Chowk will be closed for urgent pothole repair work on September 22nd, 2025, from 9 AM to 5 PM. Please use alternative routes.",
+                date: "2025-09-18", icon: "fa-road-barrier"
+            },
+            { 
+                id: 2, title: "Water Supply Disruption Notice",
+                content: "There will be a planned water supply disruption in the Pimple Saudagar area on September 21st, 2025, for pipeline maintenance. We apologize for the inconvenience.",
+                date: "2025-09-17", icon: "fa-tint-slash"
+            }
+        ];
+        let currentRating = 0;
+
+        // DOM Ready
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        // Initialize Application
+        function initializeApp() {
+            showLoginPage();
+            setupEventListeners();
+            requestLocationPermission();
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            document.getElementById('photoInput')?.addEventListener('change', handlePhotoUpload);
+            document.addEventListener('submit', handleFormSubmissions);
+        }
+
+        // Page Navigation Functions
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId)?.classList.add('active');
+        }
+
+        function showLoginPage() { showPage('loginPage'); }
+        function showUserLogin() { showPage('userLoginForm'); }
+        function showAdminLogin() { showPage('adminLoginForm'); }
+        function showRegisterComplaint() { showPage('registerComplaintPage'); resetComplaintForm(); }
+        function showTrackComplaint() { showPage('trackComplaintPage'); loadComplaints(); }
+        function showComplaintDetailsPage() { showPage('complaintDetailsPage'); }
+        function showSendReminder() { showPage('sendReminderPage'); }
+        function showFeedback() { showPage('feedbackPage'); }
+        function showAboutUs() { showPage('aboutUsPage'); }
+        function showCommunityUpdates() { showPage('communityUpdatesPage'); loadCommunityUpdates(); }
+        function showUserDetails() { showPage('userDetailsPage'); loadUserProfile(); }
+
+        function showUserDashboard() {
+            showPage('userDashboard');
+            updateUserDashboard();
+        }
+
+        function showAdminDashboard() {
+            showPage('adminDashboardPage');
+            showAdminTab('feed');
+        }
+
+        // Authentication Functions
+        function handleUserLogin(event) {
+            event.preventDefault();
+            currentUser = {
+                name: 'Devankit Yadav', phone: document.getElementById('userPhone').value,
+                type: 'user', location: 'Pimpri-Chinchwad, Maharashtra',
+                id: 'user1', civicScore: 150
+            };
+            showSuccessMessage('Login successful!');
+            setTimeout(showUserDashboard, 1000);
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            if (document.getElementById('adminId').value === 'admin' && document.getElementById('adminPassword').value === 'admin123') {
+                currentUser = { name: 'Admin', adminId: 'admin', type: 'admin' };
+                showSuccessMessage('Admin login successful!');
+                setTimeout(showAdminDashboard, 1000);
+            } else {
+                showErrorMessage('Invalid admin credentials.');
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                showSuccessMessage('Logged out successfully!');
+                setTimeout(showLoginPage, 1000);
+            }
+        }
+
+        // Dashboard Functions
+        function updateUserDashboard() {
+            if (currentUser) {
+                document.getElementById('userName').textContent = `Welcome, ${currentUser.name}!`;
+                document.getElementById('userLocation').textContent = currentUser.location;
+            }
+        }
+
+        // Admin Dashboard Functions
+        function initializeAdminMap() {
+            adminMap = L.map('mapContainer').setView([18.62, 73.80], 12); // Centered on Pimpri-Chinchwad
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(adminMap);
+            markerLayer.addTo(adminMap);
+        }
+
+        function showAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.admin-tab-btn[onclick="showAdminTab('${tabName}')"]`).classList.add('active');
+            
+            document.querySelectorAll('.admin-view').forEach(view => view.classList.remove('active'));
+            document.getElementById(`admin${tabName === 'feed' ? 'Feed' : 'Analytics'}View`).classList.add('active');
+
+            if (tabName === 'feed') {
+                if (!adminMap) {
+                    initializeAdminMap();
+                } else {
+                    // This timeout ensures the map container is visible before resizing
+                    setTimeout(() => adminMap.invalidateSize(), 100);
+                }
+                loadAdminDashboard();
+            } else {
+                loadAdminAnalytics();
+            }
+        }
+
+        function loadAdminDashboard(filteredComplaints = complaints) {
+            const feed = document.getElementById('adminComplaintFeed');
+            if (!feed) return;
+            
+            feed.innerHTML = '';
+            markerLayer.clearLayers();
+
+            if (filteredComplaints.length === 0) {
+                feed.innerHTML = '<p class="no-results">No complaints to display.</p>';
+                return;
+            }
+
+            filteredComplaints.forEach(complaint => {
+                const card = document.createElement('div');
+                card.className = `admin-complaint-card urgency-${complaint.urgency}`;
+                card.innerHTML = `<h5>${complaint.title}</h5><p><i class="fas fa-id-badge"></i> ${complaint.id}</p><p><i class="fas fa-map-marker-alt"></i> ${complaint.location}</p>`;
+                feed.appendChild(card);
+                plotComplaintOnMap(complaint);
+            });
+        }
+
+        function plotComplaintOnMap(complaint) {
+            if (!adminMap || !complaint.lat || !complaint.lng) return;
+
+            const iconHtml = `<i class="fas fa-exclamation"></i>`;
+            const customIcon = L.divIcon({
+                html: iconHtml,
+                className: `complaint-marker-icon urgency-${complaint.urgency}`,
+                iconSize: [30, 30],
+                iconAnchor: [15, 15]
+            });
+
+            const marker = L.marker([complaint.lat, complaint.lng], { icon: customIcon });
+            marker.on('click', () => showMapComplaintDetails(complaint.id));
+            marker.addTo(markerLayer);
+        }
+
+        function filterAdminComplaints(severity) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            const filtered = severity === 'all' ? complaints : complaints.filter(c => c.urgency === severity);
+            loadAdminDashboard(filtered);
+        }
+
+        function showMapComplaintDetails(complaintId) {
+            const complaint = complaints.find(c => c.id === complaintId);
+            const panel = document.getElementById('mapComplaintDetailPanel');
+            if (!complaint || !panel) return;
+
+            panel.innerHTML = `
+                <div class="panel-header">
+                    <h4>Complaint Details</h4>
+                    <button class="close-panel-btn" onclick="closeMapDetailPanel()">&times;</button>
+                </div>
+                <div class="panel-content">
+                    <h5>${complaint.title}</h5>
+                    <div class="panel-detail-item">
+                        <label>ID</label>
+                        <p>${complaint.id}</p>
+                    </div>
+                    <div class="panel-detail-item">
+                        <label>Location</label>
+                        <p>${complaint.location}</p>
+                    </div>
+                    <div class="panel-detail-item">
+                        <label>Urgency</label>
+                        <p class="urgency-${complaint.urgency}">${capitalizeFirst(complaint.urgency)}</p>
+                    </div>
+                    <div class="panel-detail-item">
+                        <label>Submitted</label>
+                        <p>${formatDate(complaint.date)}</p>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <div class="input-group">
+                        <label for="updateStatus">Update Status</label>
+                        <select id="updateStatus">
+                            <option value="pending" ${complaint.status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="progress" ${complaint.status === 'progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="resolved" ${complaint.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-full" onclick="updateComplaintStatus('${complaint.id}')">Save Changes</button>
+                </div>
+            `;
+            panel.classList.add('visible');
+        }
+
+        function closeMapDetailPanel() {
+            document.getElementById('mapComplaintDetailPanel').classList.remove('visible');
+        }
+
+        function updateComplaintStatus(complaintId) {
+            const complaint = complaints.find(c => c.id === complaintId);
+            const newStatus = document.getElementById('updateStatus').value;
+            if (complaint && newStatus) {
+                if (complaint.status !== 'resolved' && newStatus === 'resolved') {
+                    complaint.resolvedDate = new Date().toISOString().split('T')[0];
+                    // Award points, in a real app this would find the user and update their score
+                    if (currentUser && currentUser.type === 'user' && complaint.userId === currentUser.id) {
+                         currentUser.civicScore += 50;
+                    }
+                }
+                complaint.status = newStatus;
+                complaint.updates.push({ date: new Date().toISOString().split('T')[0], text: `Status updated to ${capitalizeFirst(newStatus)}.` });
+                showSuccessMessage(`Status for ${complaintId} updated.`);
+                closeMapDetailPanel();
+                loadAdminDashboard(); // Refresh the feed and map
+            }
+        }
+
+        function loadAdminAnalytics() {
+            const total = complaints.length;
+            const resolved = complaints.filter(c => c.status === 'resolved').length;
+            const pending = total - resolved;
+
+            document.getElementById('totalComplaintsStat').textContent = total;
+            document.getElementById('resolvedComplaintsStat').textContent = resolved;
+            document.getElementById('pendingComplaintsStat').textContent = pending;
+
+            const categoryCounts = complaints.reduce((acc, c) => {
+                acc[c.category] = (acc[c.category] || 0) + 1;
+                return acc;
+            }, {});
+
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            if (statusChart) statusChart.destroy();
+            statusChart = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Resolved', 'Pending/In-Progress'],
+                    datasets: [{ data: [resolved, pending], backgroundColor: ['#28a745', '#ffc107'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            if (categoryChart) categoryChart.destroy();
+            categoryChart = new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(categoryCounts).map(capitalizeFirst),
+                    datasets: [{ label: 'Complaints', data: Object.values(categoryCounts), backgroundColor: '#667eea' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        // Complaint Registration Functions
+        function resetComplaintForm() {
+            currentStep = 1;
+            currentComplaint = {
+                category: '', photo: null, location: '',
+                title: '', description: '', urgency: 'medium', allowContact: true
+            };
+            updateStepIndicator();
+            showStep(1);
+            clearForm();
+        }
+
+        function selectCategory(category) {
+            currentComplaint.category = category;
+            document.querySelectorAll('.category-item').forEach(item => item.classList.remove('selected'));
+            event.target.closest('.category-item').classList.add('selected');
+            document.getElementById('step1Next').disabled = false;
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                currentComplaint.photo = file;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('uploadPlaceholder').style.display = 'none';
+                    const preview = document.getElementById('previewImage');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function getCurrentLocation() {
+            const locationInput = document.getElementById('locationInput');
+            const locationBtn = document.querySelector('.location-btn');
+            locationBtn.innerHTML = '<div class="loading"></div>';
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    pos => {
+                        const location = `Pimpri, Lat: ${pos.coords.latitude.toFixed(4)}, Lng: ${pos.coords.longitude.toFixed(4)}`;
+                        currentComplaint.location = location;
+                        locationInput.value = location;
+                        locationBtn.innerHTML = '<i class="fas fa-crosshairs"></i>';
+                        showSuccessMessage('Location detected!');
+                    },
+                    () => {
+                        showErrorMessage('Unable to get location. Enter manually.');
+                        locationInput.removeAttribute('readonly');
+                        locationBtn.innerHTML = '<i class="fas fa-crosshairs"></i>';
+                    }
+                );
+            } else {
+                showErrorMessage('Geolocation not supported.');
+            }
+        }
+
+        function nextStep() {
+            if (!validateCurrentStep()) return;
+            if (currentStep < 3) {
+                currentStep++;
+                updateStepIndicator();
+                showStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepIndicator();
+                showStep(currentStep);
+            }
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`formStep${step}`).classList.add('active');
+        }
+
+        function updateStepIndicator() {
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 < currentStep) step.classList.add('completed');
+                else if (index + 1 === currentStep) step.classList.add('active');
+            });
+        }
+
+        function validateCurrentStep() {
+            if (currentStep === 1 && !currentComplaint.category) {
+                showErrorMessage('Please select an issue category.');
+                return false;
+            }
+            if (currentStep === 2 && !currentComplaint.location) {
+                showErrorMessage('Please provide a location.');
+                return false;
+            }
+            return true;
+        }
+
+        function handleComplaintSubmission(event) {
+            event.preventDefault();
+            Object.assign(currentComplaint, {
+                title: document.getElementById('complaintTitle').value,
+                description: document.getElementById('complaintDescription').value,
+                urgency: document.getElementById('urgencyLevel').value,
+                allowContact: document.getElementById('allowContact').checked
+            });
+            
+            if (!currentComplaint.title.trim()) {
+                showErrorMessage('Please enter an issue title.');
+                return;
+            }
+
+            const complaintId = `CC${new Date().getFullYear()}${String(complaints.length + 1).padStart(3, '0')}`;
+            complaints.unshift({
+                id: complaintId, ...currentComplaint, userId: currentUser.id,
+                status: 'pending', date: new Date().toISOString().split('T')[0],
+                lat: 18.6 + (Math.random() - 0.5) * 0.1, // Random lat/lng around Pimpri
+                lng: 73.8 + (Math.random() - 0.5) * 0.1,
+                updates: []
+            });
+            showSuccessMessage(`Complaint registered! ID: ${complaintId}`);
+            setTimeout(showUserDashboard, 3000);
+        }
+
+        // Tracking Functions
+        function loadComplaints() {
+            const list = document.getElementById('complaintsList');
+            list.innerHTML = '';
+            complaints.forEach(c => list.appendChild(createComplaintElement(c)));
+        }
+
+        function createComplaintElement(complaint) {
+            const div = document.createElement('div');
+            div.className = 'complaint-item';
+            div.innerHTML = `<div class="complaint-info"><h4>${complaint.title}</h4><p class="complaint-id">ID: ${complaint.id}</p><p class="complaint-date">Submitted: ${formatDate(complaint.date)}</p></div><div class="status-badge status-${complaint.status}"><i class="fas fa-${getStatusIcon(complaint.status)}"></i>${capitalizeFirst(complaint.status)}</div>`;
+            div.onclick = () => showComplaintDetails(complaint);
+            return div;
+        }
+
+        function searchComplaints() {
+            const term = document.getElementById('complaintSearch').value.toLowerCase();
+            const filtered = complaints.filter(c => c.id.toLowerCase().includes(term) || c.title.toLowerCase().includes(term));
+            const list = document.getElementById('complaintsList');
+            list.innerHTML = '';
+            if (filtered.length === 0) {
+                list.innerHTML = '<p class="no-results">No complaints found.</p>';
+            } else {
+                filtered.forEach(c => list.appendChild(createComplaintElement(c)));
+            }
+        }
+
+        function showComplaintDetails(complaint) {
+            const content = document.getElementById('complaintDetailsContent');
+            const statusHistory = [
+                { status: 'Submitted', date: complaint.date, icon: 'fa-paper-plane' },
+                ...(complaint.status === 'progress' || complaint.status === 'resolved' ? [{ status: 'In Progress', date: '2025-09-16', icon: 'fa-spinner' }] : []),
+                ...(complaint.status === 'resolved' ? [{ status: 'Resolved', date: complaint.resolvedDate, icon: 'fa-check' }] : [])
+            ].reverse();
+
+            let timelineHTML = '<div class="timeline"><h4>Status Timeline</h4>';
+            statusHistory.forEach(item => {
+                timelineHTML += `<div class="timeline-item"><div class="timeline-icon"><i class="fas ${item.icon}"></i></div><div class="timeline-content"><h5>${item.status}</h5><p>${formatDate(item.date)}</p></div></div>`;
+            });
+            timelineHTML += '</div>';
+
+            let updatesHTML = '<div class="timeline"><h4>Official Updates</h4>';
+            if(complaint.updates && complaint.updates.length > 0) {
+                complaint.updates.forEach(update => {
+                    updatesHTML += `<div class="timeline-item"><div class="timeline-icon"><i class="fas fa-info"></i></div><div class="timeline-content"><h5>Update</h5><p>${update.text}</p><small>${formatDate(update.date)}</small></div></div>`;
+                });
+            } else {
+                updatesHTML += '<p>No official updates yet.</p>';
+            }
+            updatesHTML += '</div>';
+
+            content.innerHTML = `
+                <div class="details-header"><h3>${complaint.title}</h3><div class="details-meta"><span><i class="fas fa-tag"></i> ${capitalizeFirst(complaint.category)}</span><span><i class="fas fa-id-badge"></i> ID: ${complaint.id}</span></div></div>
+                <img src="https://via.placeholder.com/400x250.png?text=Issue+Photo" alt="Complaint Photo" class="details-image">
+                <div class="details-grid"><div class="detail-item"><label>Location</label><p>${complaint.location}</p></div><div class="detail-item"><label>Urgency</label><p>${capitalizeFirst(complaint.urgency)}</p></div></div>
+                ${timelineHTML} ${updatesHTML}`;
+            showComplaintDetailsPage();
+        }
+
+        // Community Updates
+        function loadCommunityUpdates() {
+            const feed = document.getElementById('communityUpdatesFeed');
+            feed.innerHTML = '';
+            announcements.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'update-card';
+                card.innerHTML = `
+                    <div class="update-card-header">
+                        <i class="fas ${item.icon}"></i><h4>${item.title}</h4>
+                    </div>
+                    <div class="update-card-body"><p>${item.content}</p></div>
+                    <div class="update-card-footer"><span>Posted on: ${formatDate(item.date)}</span></div>`;
+                feed.appendChild(card);
+            });
+        }
+
+        // Feedback Functions
+        function showFeedbackTab(tabType) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.feedback-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabType === 'give' ? 'giveFeedbackTab' : 'feedbackHistoryTab').classList.add('active');
+        }
+
+        function setRating(rating) {
+            currentRating = rating;
+            document.querySelectorAll('.star-rating i').forEach((star, index) => {
+                star.classList.toggle('filled', index < rating);
+            });
+        }
+
+        // Profile Functions
+        function loadUserProfile() {
+            if (currentUser) {
+                document.getElementById('profileUserName').textContent = currentUser.name;
+                document.getElementById('profileFullName').value = currentUser.name;
+                document.getElementById('civicScore').textContent = currentUser.civicScore || 0;
+            }
+        }
+
+        function updateProfile(event) {
+            event.preventDefault();
+            currentUser.name = document.getElementById('profileFullName').value;
+            currentUser.email = document.getElementById('profileEmail').value;
+            currentUser.phone = document.getElementById('profilePhone').value;
+            showSuccessMessage('Profile updated successfully!');
+        }
+
+        // Utility Functions
+        function showMessage(message, type) {
+            const existing = document.querySelector('.message');
+            if (existing) existing.remove();
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle';
+            messageDiv.innerHTML = `<i class="fas fa-${icon}"></i><span>${message}</span>`;
+            
+            const container = document.querySelector('.page.active .form-container, .page.active .dashboard-container, .page.active .admin-dashboard-container');
+            if (container) container.prepend(messageDiv);
+
+            setTimeout(() => messageDiv.remove(), 4000);
+        }
+        function showSuccessMessage(message) { showMessage(message, 'success'); }
+        function showErrorMessage(message) { showMessage(message, 'error'); }
+        function formatDate(dateString) { return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
+        function capitalizeFirst(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
+        function getStatusIcon(status) {
+            return { pending: 'clock', progress: 'spinner', resolved: 'check' }[status] || 'circle';
+        }
+        function clearForm() {
+            document.querySelector('#registerComplaintPage form')?.reset();
+            const preview = document.getElementById('previewImage');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            if (preview && placeholder) {
+                preview.style.display = 'none';
+                placeholder.style.display = 'block';
+            }
+            document.querySelectorAll('.category-item').forEach(item => item.classList.remove('selected'));
+            document.getElementById('step1Next').disabled = true;
+        }
+
+        function handleFormSubmissions(event) {
+            if (event.target.tagName === 'FORM') {
+                event.preventDefault();
+                if (event.target.onsubmit) event.target.onsubmit(event);
+            }
+        }
+
+        // Dummy/Placeholder Functions
+        function requestLocationPermission() { console.log('Requesting location permission...'); }
+        function showUserRegistration() { alert('Registration feature coming soon!'); }
+        function showForgotPassword() { alert('Forgot password feature coming soon!'); }
+        function changePassword() { alert('Password change feature coming soon!'); }
+        function deactivateAccount() { if (confirm('Are you sure?')) alert('Account deactivation feature coming soon!'); }
+        function sendReminder() { showSuccessMessage('Reminder sent successfully!'); }
+        function submitFeedback() { showSuccessMessage('Thank you for your feedback!'); }
+        function showPrivacyPolicy() { alert('Privacy Policy details would be shown here.'); }
+        function showTermsOfService() { alert('Terms of Service details would be shown here.'); }
+        function showHelp() { alert('Help & FAQ section would be shown here.'); }
+
+        // Export functions for global access
+        window.showLoginPage = showLoginPage;
+        window.showUserLogin = showUserLogin;
+        window.showAdminLogin = showAdminLogin;
+        window.showUserDashboard = showUserDashboard;
+        window.showRegisterComplaint = showRegisterComplaint;
+        window.showTrackComplaint = showTrackComplaint;
+        window.showSendReminder = showSendReminder;
+        window.showFeedback = showFeedback;
+        window.showAboutUs = showAboutUs;
+        window.showUserDetails = showUserDetails;
+        window.showCommunityUpdates = showCommunityUpdates;
+        window.handleUserLogin = handleUserLogin;
+        window.handleAdminLogin = handleAdminLogin;
+        window.logout = logout;
+        window.selectCategory = selectCategory;
+        window.handlePhotoUpload = handlePhotoUpload;
+        window.getCurrentLocation = getCurrentLocation;
+        window.nextStep = nextStep;
+        window.prevStep = prevStep;
+        window.handleComplaintSubmission = handleComplaintSubmission;
+        window.searchComplaints = searchComplaints;
+        window.sendReminder = sendReminder;
+        window.showFeedbackTab = showFeedbackTab;
+        window.setRating = setRating;
+        window.submitFeedback = submitFeedback;
+        window.updateProfile = updateProfile;
+        window.changePassword = changePassword;
+        window.deactivateAccount = deactivateAccount;
+        window.showUserRegistration = showUserRegistration;
+        window.showForgotPassword = showForgotPassword;
+        window.showPrivacyPolicy = showPrivacyPolicy;
+        window.showTermsOfService = showTermsOfService;
+        window.showHelp = showHelp;
+        window.showComplaintDetailsPage = showComplaintDetailsPage;
+        window.showAdminDashboard = showAdminDashboard;
+        window.filterAdminComplaints = filterAdminComplaints;
+        window.showAdminTab = showAdminTab;
+        window.updateComplaintStatus = updateComplaintStatus;
+        window.closeMapDetailPanel = closeMapDetailPanel;
+    </script>
+</body>
+</html>
+
